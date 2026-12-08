@@ -121,6 +121,53 @@
 
 -- practice questions
 -- find all profitable orders
+-- SELECT order_id, SUM(profit)
+-- FROM flipkart.order_details
+-- GROUP BY order_id
+-- HAVING SUM(profit) > 0;
+
+
+-- find the customer who has placed max number of orders
+-- SELECT t1.name , COUNT(order_id) AS 'num_orders'
+-- FROM flipkart.users t1
+-- JOIN flipkart.orders t2
+-- ON t1.user_id = t2.user_id
+-- GROUP BY t1.name
+-- ORDER BY num_orders DESC
+-- LIMIT 1
+
+-- find the most profitable category
+-- SELECT vertical, SUM(profit) AS 'total_profit'
+-- FROM flipkart.order_details t1
+-- JOIN flipkart.category t2 
+-- ON t1.category_id = t2.category_id
+-- GROUP BY t2.vertical
+-- ORDER BY total_profit DESC
+-- LIMIT 1
+
+-- which is the most profitable state
+-- SELECT t1.state,SUM(t3.profit) AS 'total_profit'
+-- FROM flipkart.users t1
+-- JOIN flipkart.orders t2
+-- ON t1.user_id = t2.user_id
+-- JOIN flipkart.order_details t3
+-- ON t2.order_id = t3.order_id
+-- GROUP BY t1.state
+-- ORDER BY total_profit DESC
+-- LIMIT 1
+
+-- find all categories with profit higher than 5000
+-- SELECT t2.vertical, SUM(t1.profit)
+-- FROM flipkart.order_details t1
+-- JOIN flipkart.category t2
+-- ON t1.category_id = t2.category_id
+-- GROUP BY t2.vertical
+-- HAVING SUM(t1.profit) > 5000
+
+
+
+
+
 
 
 
