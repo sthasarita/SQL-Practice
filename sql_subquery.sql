@@ -172,9 +172,35 @@ FROM movies
 GROUP BY genre
 HAVING AVG(score) > (SELECT AVG(score) FROM movies);
 
+-- subquery in insert
+-- loyal_customer_table
+CREATE TABLE loyal_users(user_id INTEGER PRIMARY KEY,
+name VARCHAR(255) NOT NULL, 
+money INTEGER NOT NULL DEFAULT 0);
 
 
+-- populate a already created loyal_customers table with records of only those customers who have ordered food more than 3 times.
+INSERT INTO loyal_users
+(user_id, name)
+SELECT t1.user_id, t1.name
+FROM users t1
+JOIN orders t2 ON t1.user_id = t2.user_id
+GROUP BY t1.user_id, t1.name
+HAVING COUNT(*) > 3;
 
+SELECT * FROM loyal_users;
+
+-- subquery in delete
+-- delete all the customers record who have never ordered
+DELETE FROM users
+WHERE user_id NOT IN  (SELECT DISTINCT(user_id) FROM orders);
+
+-- subquery in update
+-- populate the money col of  loyal_customer table using the orders table. Provise a 10 % app money to all customers based on therir order value.
+UPDATE loyal_users t1
+SET money = (SELECT SUM(amount)* 0.1
+				FROM orders t2
+				WHERE t2.user_id = t1.user_id);
 
 
 					
