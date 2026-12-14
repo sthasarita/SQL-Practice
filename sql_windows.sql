@@ -82,7 +82,138 @@ SELECT * FROM (SELECT MONTHNAME(date) AS 'month', user_id, SUM(amount) AS 'total
                 WHERE t.month_rank < 3;
 
 
+USE campusx;
+-- first_value, last_value, nth_value
+-- taking out the highest value of marks for each row of the table
+SELECT *,
+FIRST_VALUE(marks) OVER(ORDER BY marks DESC)
+FROM marks;
+
+-- taking out the highest value of marks securing name of student for each row of the table
+SELECT *,
+FIRST_VALUE(name) OVER(ORDER BY marks DESC)
+FROM marks;
+
+-- taking out the highest value of marks for each branch of the table
+SELECT *,
+FIRST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC)
+FROM marks;
+
+-- last_value
+-- taking out the lowest marks for each row in the table
+SELECT *, 
+LAST_VALUE(marks) OVER(ORDER BY marks DESC)
+FROM marks;
+-- this code won't work out because the exact marks will appear in the same row as the frame is set in such a way that we see from the first row to the current row
+-- so last value becomes the value of the current row
+
+-- using frame different settings to solve another problem
+SELECT *, 
+LAST_VALUE(marks) OVER(ORDER BY marks DESC 
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+FROM marks;
+
+-- ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+SELECT *, 
+LAST_VALUE(name) OVER(ORDER BY marks DESC 
+					  ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)
+FROM marks;
+
+-- nth_value
+-- finding the second highest marks from each branch
+SELECT *, 
+NTH_VALUE(marks,2) OVER(PARTITION BY branch
+                        ORDER BY marks DESC
+                        ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'second_highest'
+FROM marks;
+
+-- find the branch topper
+SELECT DISTINCT branch, branch_topper
+FROM (SELECT *,
+		FIRST_VALUE(name) OVER(PARTITION BY branch
+							   ORDER BY marks DESC) AS 'branch_topper'
+		FROM marks) AS temp;-- as temp is necessary because subquery table is temporary and we need to give it the name
+
+-- printing the name, branch and marks of the topper from each branch
+SELECT name, branch, marks
+FROM (SELECT *,
+		FIRST_VALUE(name) OVER(PARTITION BY branch
+							   ORDER BY marks DESC) AS 'topper_name',
+		FIRST_VALUE(marks) OVER(PARTITION BY branch
+								ORDER BY marks DESC) AS 'topper_marks'
+		FROM marks) AS t
+WHERE t.name = t.topper_name AND t.marks = t.topper_marks;
+      
+        
+-- printing the name, branch and marks of the lowest scorer student from each branch
+SELECT name, branch, marks
+FROM (SELECT *,
+		LAST_VALUE(name) OVER(PARTITION BY branch
+							   ORDER BY marks DESC
+                               ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'low_scorer_name',
+		LAST_VALUE(marks) OVER(PARTITION BY branch
+								ORDER BY marks DESC
+                                ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'low_scorer_marks'
+		FROM marks) AS t
+WHERE t.name = t.low_scorer_name AND t.marks = t.low_scorer_marks;
+
+-- printing the name, branch and marks of the lowest scorer student from each branch using different way of writing window specification
+SELECT name, branch, marks
+FROM (SELECT *,
+		LAST_VALUE(name) OVER w AS 'low_scorer_name',
+		LAST_VALUE(marks) OVER w AS 'low_scorer_marks'
+		FROM marks
+        WINDOW w AS (PARTITION BY branch
+							   ORDER BY marks DESC
+                               ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+        ) AS t
+WHERE t.name = t.low_scorer_name AND t.marks = t.low_scorer_marks;
+
+-- find the 2nd last guy of each branch, 5th topper of each branch 
+SELECT name, branch, marks 
+FROM (SELECT *,
+		NTH_VALUE(name,2) OVER w AS "second_last",
+		NTH_VALUE(marks, 2) OVER w AS "second_last_marks"
+		FROM marks
+        WINDOW w AS (PARTITION BY branch
+							 ORDER BY marks
+							 ROWS BETWEEN UNBOUNDED PRECEDING 
+							 AND UNBOUNDED FOLLOWING)
+        ) AS t
+WHERE t.name = t.second_last AND t.marks = t.second_last_marks;
+
+-- find the 5th topper of each branch 
+SELECT name, branch, marks 
+FROM (SELECT *,
+		NTH_VALUE(name,5) OVER w AS "fifth_topper",
+		NTH_VALUE(marks, 5) OVER w AS "fifth_topper_marks"
+		FROM marks
+        WINDOW w AS (PARTITION BY branch
+							 ORDER BY marks DESC
+							 ROWS BETWEEN UNBOUNDED PRECEDING 
+							 AND UNBOUNDED FOLLOWING)
+        ) AS t
+WHERE t.name = t.fifth_topper AND t.marks = t.fifth_topper_marks;
+-- this returns null as there are only 4 students in each branch
+
+-- usage of lead and lag window function in column marks
+SELECT *, 
+LAG(marks) OVER(ORDER BY student_id),
+LEAD(marks) OVER(ORDER BY student_id)
+FROM marks;
+
+SELECT *,
+LAG(marks) OVER(PARTITION BY branch ORDER BY student_id),
+LEAD(marks) OVER(PARTITION BY branch ORDER BY student_id)
+FROM marks;
 
 
+-- find the MOM (MONTH ON MONTH) revenue growth of zomato
+USE zomato;
 
+SELECT MONTHNAME(date) AS 'month', SUM(amount) AS 'total_month',
+((SUM(amount) - LAG(SUM(amount)) OVER(ORDER BY MONTH(date)))/ LAG(SUM(amount)) OVER(ORDER BY MONTH(date))) * 100 AS 'growth_percent'
+FROM orders
+GROUP BY MONTH(date),MONTHNAME(date)
+ORDER BY MONTH(date);
 
