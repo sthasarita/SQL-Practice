@@ -178,7 +178,6 @@ CREATE TABLE loyal_users(user_id INTEGER PRIMARY KEY,
 name VARCHAR(255) NOT NULL, 
 money INTEGER NOT NULL DEFAULT 0);
 
-
 -- populate a already created loyal_customers table with records of only those customers who have ordered food more than 3 times.
 INSERT INTO loyal_users
 (user_id, name)
