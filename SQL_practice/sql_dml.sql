@@ -197,6 +197,20 @@ SELECT DISTINCT age, d_id
 FROM patients
 ORDER BY age;
 
+-- CREATE TABLE demo(
+-- col1 VARCHAR(255) NOT NULL,
+-- col2 VARCHAR(255) NOT NULL);
+
+-- INSERT INTO demo(col1, col2)
+-- VALUES (12,12), (12,13), (12,14), (69,12), (69,13),(69,13);
+
+-- select * from demo;
+-- SELECT DISTINCT col1,col2 FROM demo;
+
+-- DROP TABLE demo;
+
+
+
 -- FILTERING ROWS
 SELECT name, age
 FROM patients
@@ -217,3 +231,57 @@ DELETE FROM patients
 WHERE d_id IS NULL;-- (funny mistake - don't use d_id = NULL this means d_id is equals to nothing which doesn't say whether the condition is true or not )
 
 SELECT * FROM patients;
+
+
+-- functions in SQL 
+-- aggregate functions
+
+CREATE DATABASE zomato;
+
+SELECT * FROM orders;
+
+-- max amount of bill
+SELECT MAX(amount) FROM orders;
+
+-- min amount of bill
+SELECT MIN(amount) FROM orders;
+
+-- average of total bill amount
+SELECT AVG(amount) FROM orders;
+
+-- total no of bill 
+SELECT COUNT(*) FROM orders;
+
+SELECT COUNT(DISTINCT(amount)) FROM orders;
+
+SELECT COUNT(amount) FROM orders;
+
+SELECT STD(amount) FROM orders;
+
+SELECT VARIANCE(amount) FROM orders;
+
+
+
+-- Scalar functions 
+-- ABS
+SELECT ABS(amount-500) AS 'amount' 
+FROM orders;
+
+-- ROUND
+SELECT ROUND(amount / 100) 
+FROM orders;
+
+SELECT ROUND(amount / 100, 2) 
+FROM orders;
+
+
+-- CEIL/ FLOOR
+SELECT CEIL(amount/100) 
+FROM orders;
+
+SELECT FLOOR(amount/100) 
+FROM orders;
+
+
+-- 
+
