@@ -279,7 +279,7 @@ FROM orders;
 SELECT CEIL(amount/100) 
 FROM orders;
 
-SELECT FLOOR(amount/100) 
+SELECT FLOOR(amount/100)
 FROM orders;
 
 
