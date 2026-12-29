@@ -107,8 +107,95 @@ SELECT *,
 FIRST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC)
 FROM marks;
 
+SELECT *,
+LAST_VALUE(marks) OVER(ORDER BY marks DESC)
+FROM marks;
 
+SELECT *,
+LAST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC)
+FROM marks;
 
+-- doing the correction using the frame 
+SELECT *, 
+LAST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC 
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'rank'
+FROM marks;
 
+SELECT *,
+LAST_VALUE(marks) OVER(ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'rank'
+FROM marks;
+
+-- nth value
+SELECT *,
+NTH_VALUE(marks, 5) OVER(ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+FROM marks;
+
+-- finding the last 5th value of marks 
+SELECT *,
+NTH_VALUE(marks, 5) OVER (ORDER BY marks ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+FROM marks;
+
+-- find the branch topper
+SELECT DISTINCT branch, branch_topper
+FROM (SELECT *,
+		FIRST_VALUE(name) OVER(PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'branch_topper'
+		FROM marks) AS temp;
  
+ -- printing the name, branch and marks of the topper from each branch
+SELECT name, branch, marks
+FROM (SELECT *,
+		FIRST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'top_marks',
+		FIRST_VALUE(name) OVER(PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'branch_topper'
+		FROM marks) AS t
+WHERE t.name = t.branch_topper AND t.marks = t.top_marks;
+
+
+        
+-- printing the name, branch and marks of the lowest scorer student from each branch
+SELECT name, branch, marks
+FROM (SELECT *,
+		LAST_VALUE(name) OVER(PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'lowest_scorer',
+		LAST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS 'lowest_score'
+		FROM marks) AS t
+WHERE t.name = t.lowest_scorer AND t.marks = t.lowest_score;
+
+
+-- printing the name, branch and marks of the lowest scorer student from each branch using different way of writing window specification
+SELECT name, branch, marks
+FROM (SELECT *,
+		LAST_VALUE(name) OVER w AS 'lowest_scorer',
+		LAST_VALUE(marks) OVER w AS 'lowest_score'
+		FROM marks
+        WINDOW w AS (PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+        ) AS t
+WHERE t.name = t.lowest_scorer AND t.marks = t.lowest_score;
+-- find the 2nd last guy of each branch, 5th topper of each branch 
+SELECT *,
+NTH_VALUE(name, 2) OVER(PARTITION BY branch ORDER BY marks ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS '2nd_last'
+FROM marks;
+
+SELECT *,
+NTH_VALUE(name, 5) OVER(PARTITION BY branch ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS '5th_topper'
+FROM marks;
+
+
+-- use of lead and lag
+SELECT *,
+LEAD(marks) OVER(ORDER BY student_id),
+LAG(marks) OVER(ORDER BY student_id)
+FROM marks;
+
+SELECT *,
+LEAD(marks) OVER(PARTITION BY branch ORDER BY student_id),
+LAG(marks) OVER(PARTITION BY branch ORDER BY student_id)
+FROM marks;
+
+
+-- find the MOM (MONTH ON MONTH) revenue growth of zomato
+SELECT MONTHNAME(date) AS 'month', SUM(amount) AS 'total_month',
+((SUM(amount) - LAG(SUM(amount)) OVER(ORDER BY MONTH(date))) / LAG(SUM(amount)) OVER(ORDER BY MONTH(date))) * 100 AS 'growth_percent'
+FROM orders
+GROUP BY MONTH(date)
+ORDER BY MONTH(date);
+
 
